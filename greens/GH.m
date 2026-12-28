@@ -21,5 +21,6 @@ function H = GH(k, mu, targets, sources, dirs)
     % Return the MxNx3 solution matrix
     % Ref: Efficient numerical solution of electromagnetic scattering from 
     %      doubly-periodic arrays of axisymmetric objects, pp2 (1a)
-    H = (1/mu)*Eikr.*(1i*k*rho-1)./rho.^3.*prod;
+    %H = (1/mu)*Eikr.*(1i*k*rho-1)./rho.^3.*prod;
+    H = (1/(mu*4*pi))*Eikr.*(1i*k*rho-1)./rho.^3.*prod;
 end

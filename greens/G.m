@@ -1,4 +1,4 @@
-function wave = G(k, targets, sources)
+function F = G(k, targets, sources)
     % Calculate the free-space Green's function for a scattering wave at 
     % <targets> under the influence of point charges located at <sources>
     %
@@ -21,5 +21,5 @@ function wave = G(k, targets, sources)
     Eikr   = exp(1i*k*rho);
 
     % Return
-    wave = scalar*Eikr./rho;
+    F = scalar*Eikr./rho;
 end

@@ -99,10 +99,12 @@ function [E, nE] = dGnE(k, w, mu, targets, sources, dirs, norms)
     gzzz = (gz + 3*d001 + d003).*dirsZ.*normsZ;
 
     % Return the 3MxN (2D) solutions for both E and nE
-    E  = (1i*w)*[gxx+gxy+gxz;
+    %E  = (1i*w)*[gxx+gxy+gxz;
+    E  = (1i*w)/(4*pi)*[gxx+gxy+gxz;
                  gyx+gyy+gyz;
                  gzx+gzy+gzz];
-    nE = (1i*w*mu)*[gxxx+gxxy+gxxz+gxyx+gxyy+gxyz+gxzx+gxzy+gxzz;
+    %nE = (1i*w*mu)*[gxxx+gxxy+gxxz+gxyx+gxyy+gxyz+gxzx+gxzy+gxzz;
+    nE = (1i*w)/(4*pi)*[gxxx+gxxy+gxxz+gxyx+gxyy+gxyz+gxzx+gxzy+gxzz;
                     gyxx+gyxy+gyxz+gyyx+gyyy+gyyz+gyzx+gyzy+gyzz;
                     gzxx+gzxy+gzxz+gzyx+gzyy+gzyz+gzzx+gzzy+gzzz];
 end

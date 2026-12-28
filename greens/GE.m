@@ -48,5 +48,6 @@ function E = GE(k, w, targets, sources, dirs)
     
     % Return the MxNx3 solution matrix
     %E = (1i*w*mu/(4*pi))*cat(3,gxx+gxy+gxz,gyx+gyy+gyz,gzx+gzy+gzz);
-    E = (1i*w)*cat(3,gxx+gxy+gxz,gyx+gyy+gyz,gzx+gzy+gzz);
+    %E = (1i*w)*cat(3,gxx+gxy+gxz,gyx+gyy+gyz,gzx+gzy+gzz);
+    E = (1i*w)/(4*pi)*cat(3,gxx+gxy+gxz,gyx+gyy+gyz,gzx+gzy+gzz);
 end

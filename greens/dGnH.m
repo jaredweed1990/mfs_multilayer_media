@@ -52,10 +52,12 @@ function [H, nH] = dGnH(k, mu, targets, sources, dirs, norms)
     zgz =  (              f1.*diff{3}.*prod{3}).*norm{3};
  
     % Return the 3MxN (2D) solutions for both H and nH
-    H   = (1/mu)*Eikr.*(1i*k*rho-1)./rho3.*prod3d;
+    %H   = (1/mu)*Eikr.*(1i*k*rho-1)./rho3.*prod3d;
+    H   = (1/(mu*4*pi))*Eikr.*(1i*k*rho-1)./rho3.*prod3d;
     H   = reshape(permute(H,[1,3,2]),3*M,N);
     
     mat = cat(3,xgx+xgy+xgz, ygx+ygy+ygz, zgx+zgy+zgz);
-    nH  = (1/mu)*Eikr./rho5.*mat;
+    %nH  = (1/mu)*Eikr./rho5.*mat;
+    nH  = (1/(mu*4*pi))*Eikr./rho5.*mat;
     nH  = reshape(permute(nH,[1,3,2]),3*M,N);
 end

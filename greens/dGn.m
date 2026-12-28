@@ -1,4 +1,4 @@
-function wave = dGn(k, targets, sources, norms)
+function [F, nF] = dGn(k, targets, sources, norms)
     % Calculate the normal derivative free-space Green's function for a 
     % scattering wave at <targets> with surface normals <normals> under the 
     % influence of point charges located at <sources>.
@@ -31,5 +31,6 @@ function wave = dGn(k, targets, sources, norms)
     mat = f1.*dot(norms3d, dist, 3);
 
     % Return
-    wave = scalar.*mat;
+    F  = scalar*Eikr./rho;
+    nF = scalar.*mat;
 end

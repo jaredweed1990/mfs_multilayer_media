@@ -1,0 +1,26 @@
+% make_plots.m
+
+format long
+close all;
+clearvars;
+warning('off','MATLAB:rankDeficientMatrix');
+parent = fileparts(which(mfilename));
+
+load("data.mat");
+fig=figure;
+title("Reflectance/Transmittance Spectra by Omega for Corrogate");
+subtitle(sprintf("Maximum Flux Error: " + max(t.ferror)));
+
+yyaxis right;
+plot(t.omega, t.ferror, 'k', 'LineWidth', 2);
+ylabel("Flux Error");
+
+yyaxis left;
+plot(t.omega, t.ftrans, '-r', t.omega, t.frefl, '-b', 'LineWidth', 3);
+ylabel("Percent");
+
+legend({'Transmission', 'Reflection', 'Flux Error'}, 'Location', 'southoutside', 'orientation','horizontal');
+xlabel("$\omega$", 'Interpreter', 'latex');
+axis tight;
+set(gca, 'FontSize', 14);
+exportgraphics(fig, fullfile(parent, "plot.png"));

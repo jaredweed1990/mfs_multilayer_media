@@ -1,8 +1,14 @@
 classdef Medium < handle
+    % Medium is a simple representation of a permeable layer within the MFS 
+    % cell formulation. It contains only information about its permeability
+    % and permittivity and can calculate the wavenumber of a propagating
+    % wavevector of frequency omega.
+    %
+    % NOTE: The media is assumed to be isotropic.
 
     properties
-        eps 
-        mu  
+        eps % Medium permittivity of electric field
+        mu  % Medium permeability of magnetic field
     end
 
     methods
@@ -13,6 +19,7 @@ classdef Medium < handle
         end
 
         function rtn = fk(obj, omega)
+            % Calculate the wavenumber inside the Medium
             rtn = omega*sqrt(obj.eps*obj.mu);
         end
     end

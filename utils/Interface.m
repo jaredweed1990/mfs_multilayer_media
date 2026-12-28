@@ -1,14 +1,20 @@
 classdef Interface < handle
-    % A surface is a simple class object that holds a function definition,
-    % its vertical position within the cell, and point-generation methods.
-    % See /funcs/ for a set of possible input function definitions.
+    % Interface is a simple class object that holds the parameterization
+    % function of an interface (i.e, surface), its vertical position within 
+    % the cell, and point-generation methods. By default, an Interface is 
+    % positioned at z=0 with f(x,y)===0
+    %
+    % See MFSsolver/funcs for a set of possible input function definitions.
 
     properties
-        f
-        fdx
-        fdy
-        zpos   % Vertical offset of surface within the MFS cell
-        text   % textform of the function
+        f      % Parameterized function definition z=f(x,y)
+        fdx    % ∂f/∂x parameterized definition
+        fdy    % ∂f/∂y parameterized definition
+        fdxx
+        fdxy
+        fdyy
+        zpos   % Vertical offset of interface within the MFS cell
+        text   % Text-formatted version of the function
     end
 
     methods
@@ -17,6 +23,9 @@ classdef Interface < handle
             obj.f    = args.func.f;
             obj.fdx  = args.func.fdx;
             obj.fdy  = args.func.fdy;
+            obj.fdxx = args.func.fdxx;
+            obj.fdxy = args.func.fdxy;
+            obj.fdyy = args.func.fdyy;
             obj.zpos = args.zpos;
             obj.text = args.func.text;
         end
@@ -27,7 +36,7 @@ classdef Interface < handle
         end
 
         function rtn = fpoints(obj, x, y)
-            % Construct a point-matrix of the interface at all (x,y)-pairs
+            % Create a set of vectors given by (x,y) positions
             rtn = [x, y, obj.fz(x, y)];
         end
     end

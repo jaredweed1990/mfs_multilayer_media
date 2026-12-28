@@ -1,14 +1,23 @@
 classdef Box < handle
+    % Box is a representation of the MFS cell boundary imposed on a Medium 
+    % (layer) within the MFS cell formulation as a collection of artifical 
+    % surfaces in the four cardinal directions. The front, back, left, and
+    % right "surfaces" are uniformly distributed target points spanning the
+    % height and width or length of the cell.
+    %
+    % NOTE: The normal directions for a Box are considered to be both in
+    % the positive y- and x- directions.
+
     properties
-        intfu  % Upper interface
-        intfd  % Lower interface
-        npts   % Number of points used to generate cell wall target points
+        intfu  % Upper Interface handle containing @f, @fdx, @fdy and zpos
+        intfd  % Lower Interface handle containing @f, @fdx, @fdy and zpos
+        npts   % npts^2 points used to discretize targets on each wall
         offset % Vertical offset of cell wall target points from interface
-        cheby  % Use a chebychev quadrature scheme
-        L      % Left cell wall
-        R      % Right cell wall
-        B      % Back cell wall
-        F      % Front cell wall
+        cheby  % Use a Chebychev quadrature scheme
+        L      % Left artificial targets struct (see Box method)
+        R      % Left artificial targets struct (see Box method)
+        B      % Left artificial targets struct (see Box method)
+        F      % Left artificial targets struct (see Box method)
     end
 
     methods
@@ -48,19 +57,19 @@ classdef Box < handle
                 quad  = linspace(-0.5, 0.5, obj.npts);
                 zquad = linspace(0, height, obj.npts);
             end
-            [xypts, zpts] = meshgrid(quad, zquad); xy=xypts(:); z=zpts(:);
+            [xyp,zp] = meshgrid(quad, zquad); xy=xyp(:); z=zp(:);
 
-            % Normals
+            % Calculate the normal component vectors
             obj.L.normal = [one, zero, zero];
             obj.B.normal = [zero, one, zero];
             obj.R.normal = obj.L.normal;
             obj.F.normal = obj.B.normal;
 
-            % Points
-            x = zero-0.5; y=xy;
+            % Create the target points
+            x=zero-0.5; y=xy;
             obj.L.pts = [x, y, obj.intfd.f(x,y) + obj.intfd.zpos + obj.offset + ...
                                z.*(1 + obj.intfu.f(x,y) - obj.intfd.f(x,y) - obj.offset)];
-            y = zero-0.5; x=xy;
+            y=zero-0.5; x=xy;
             obj.B.pts = [x, y, obj.intfd.f(x,y) + obj.intfd.zpos + obj.offset + ...
                                z.*(1 + obj.intfu.f(x,y) - obj.intfd.f(x,y) - obj.offset)];
             obj.R.pts = obj.L.pts + obj.L.normal;
@@ -68,39 +77,70 @@ classdef Box < handle
         end
 
         function draw(obj, args)
-            arguments; obj; args.L=true; args.R=true; args.F=true; args.B=true; end
-            if isempty(obj.B.pts); error("No layer points to plot."); end
-            %tf = ishold;
-            %if ~tf; hold on; end
+            arguments
+                obj
+                args.L=true
+                args.R=true
+                args.F=true
+                args.B=true
+                args.normals=false
+            end
+            if isempty(obj.B.pts); error("No box points to plot."); end
+            sz=0.02; % Scale of component vectors
+            hold on;
 
-            % Left cell wall
+            % Draw the left wall target points
             if args.L
-                scatter3(obj.L.pts(:,1), obj.L.pts(:,2), obj.L.pts(:,3), ...
-                    LineWidth=1, MarkerEdgeColor='#77AC30', ...
-                    MarkerFaceColor='#77AC30', SizeData=1);
+                x=obj.L.pts(:,1); y=obj.L.pts(:,2); z=obj.L.pts(:,3);
+                scatter3(x, y, z, 6, 'o', 'filled', MarkerEdgeColor='none', ...
+                    MarkerFaceColor='#558C30', MarkerFaceAlpha=0.6);
+                
+                % Draw the normal component vectors
+                if args.normals
+                   quiver3(x, y, z, sz*obj.L.normal(:,1), sz*obj.L.normal(:,2), ...
+                        sz*obj.L.normal(:,3), 'b', 'LineWidth', 1, 'AutoScale', 'off');
+                end
             end
 
-            % Right cell wall
+            % Draw the right wall target points
             if args.R
-                scatter3(obj.R.pts(:,1), obj.R.pts(:,2), obj.R.pts(:,3), ...
-                    LineWidth=1, MarkerEdgeColor='#77AC30', ...
-                    MarkerFaceColor='#77AC30', SizeData=1);
+                x=obj.R.pts(:,1); y=obj.R.pts(:,2); z=obj.R.pts(:,3);
+                scatter3(x, y, z, 6, 'o', 'filled', MarkerEdgeColor='none', ...
+                    MarkerFaceColor='#558C30', MarkerFaceAlpha=0.6);
+                
+                % Draw the normal component vectors
+                if args.normals
+                   quiver3(x, y, z, sz*obj.R.normal(:,1), sz*obj.R.normal(:,2), ...
+                        sz*obj.R.normal(:,3), 'b', 'LineWidth', 1, 'AutoScale', 'off');
+                end
             end
 
-            % Back cell wall
+            % Draw the back wall target points
             if args.B
-                scatter3(obj.B.pts(:,1), obj.B.pts(:,2), obj.B.pts(:,3), ...
-                    LineWidth=1, MarkerEdgeColor='#77AC30', ...
-                    MarkerFaceColor='#77AC30', SizeData=1);
+                x=obj.B.pts(:,1); y=obj.B.pts(:,2); z=obj.B.pts(:,3);
+                scatter3(x, y, z, 6, 'o', 'filled', MarkerEdgeColor='none', ...
+                    MarkerFaceColor='#558C30', MarkerFaceAlpha=0.6);
+                
+                % Draw the normal component vectors
+                if args.normals
+                   quiver3(x, y, z, sz*obj.B.normal(:,1), sz*obj.B.normal(:,2), ...
+                        sz*obj.B.normal(:,3), 'b', 'LineWidth', 1, 'AutoScale', 'off');
+                end
             end
 
-            % Front cell wall
+            % Draw the front wall target points
             if args.F
-                scatter3(obj.F.pts(:,1), obj.F.pts(:,2), obj.F.pts(:,3), ...
-                    LineWidth=1, MarkerEdgeColor='#77AC30', ...
-                    MarkerFaceColor='#77AC30', SizeData=1);
+                x=obj.F.pts(:,1); y=obj.F.pts(:,2); z=obj.F.pts(:,3);
+                scatter3(x, y, z, 6, 'o', 'filled', MarkerEdgeColor='none', ...
+                    MarkerFaceColor='#558C30', MarkerFaceAlpha=0.6);
+                
+                % Draw the normal component vectors
+                if args.normals
+                   quiver3(x, y, z, sz*obj.F.normal(:,1), sz*obj.F.normal(:,2), ...
+                        sz*obj.F.normal(:,3), 'b', 'LineWidth', 1, 'AutoScale', 'off');
+                end
             end
-            %if ~tf; hold off; end
+            hold off;
         end
     end
 end

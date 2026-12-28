@@ -6,7 +6,7 @@ function [R, nR] = Rayleigh(k, U, targets, trunc)
     % k: wavenumber of the incoming waveform
     % U: incoming wavevector
     % targets: Nx3 matrix of 3D points for N target points of the surface
-    % period: {x,y} periodicity of the target surface
+    % period: {x,y} periodicity width of the target surface
     % trunc:  truncation terms of the expansion
     %
     % NOTE: This function assumes the width of the cell is of unit
@@ -30,15 +30,15 @@ function [R, nR] = Rayleigh(k, U, targets, trunc)
                  idx       = (n+trunc)*xterms+(m+trunc+1);
                  
                  % kappa terms
-                 k_x_m     = U(1) + 2*pi*m/period(1);
-                 k_y_n     = U(2) + 2*pi*n/period(2);
-                 k_z_nm    = sqrt(k^2 - k_x_m^2 - k_y_n^2);
+                 k_x_m  = U(1) + 2*pi*m/period(1);
+                 k_y_n  = U(2) + 2*pi*n/period(2);
+                 k_z_nm = sqrt(k^2 - k_x_m^2 - k_y_n^2);
       
                  % Calculate R and nR
                  % Ref: Robust fast direct integral equation solver for ...
                  %      Bowei Wu, Min Hyung Cho, pp5 (29)
                  R(M,idx)  = exp(1i*dot([k_x_m k_y_n 0], targets(M,:)));
-                 nR(M,idx) = 1i*k_z_nm*R(M,idx);  
+                 nR(M,idx) = 1i*k_z_nm*R(M,idx);
             end
         end
     end

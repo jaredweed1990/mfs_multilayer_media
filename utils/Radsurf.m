@@ -1,16 +1,18 @@
 classdef Radsurf < handle
-    % A Surface is either the upper-most or lower-most radiation
-    % "layer" of the MFS cell schema
-    % NOTE: The radiation surfaces are considered to have a downward
-    % surface normal (negative z-direction).
+    % Radsurf is a ficticious surface that is placed a distance away
+    % from the outermost interfaces which represent the far-field inward
+    % and outward radiation.
+    %
+    % NOTE: Radiation interfaces are by default set with downward-facing
+    % surface normals (negative z-direction) and use a uniform quadrature.
 
     properties
-        intf   % Function definition @f, @fdx, and @fdy
-        npts   % Number of points used to generate surface targets
-        cheby  % Use a chebychev quadrature scheme
-        upward % Normal orientation
-        pts    % (npts^2)x3 target points for the surface
-        normal % (npts^2)x3 normal component of target points
+        intf   % Interface handle containing @f, @fdx, @fdy and zpos
+        npts   % npts^2 points used to discretize surface targets
+        cheby  % Use a Chebychev quadrature scheme
+        upward % Use an upward surface normal
+        pts    % Set of {x,y,z} target points for the surface
+        normal % Normal component vectors of <pts>
     end
 
     methods
@@ -22,7 +24,7 @@ classdef Radsurf < handle
             obj.cheby  = args.cheby;
             obj.upward = args.upward;
 
-            % Build the radsurf
+            % Build the Radsurf
             obj.build();
         end
 
@@ -30,32 +32,32 @@ classdef Radsurf < handle
             % Generate a quadrature for the target points
             quad = linspace(-0.5, 0.5, obj.npts);
             if obj.cheby; quad=-0.5+(1/2)*(cos(linspace(pi,0,obj.npts))+1); end                
-            one          = ones(obj.npts^2, 1);
-            [xpts, ypts] = meshgrid(quad, quad); x = xpts(:); y = ypts(:);
+            one     = ones(obj.npts^2, 1);
+            zero    = 0*one;
+            [xp,yp] = meshgrid(quad, quad); x=xp(:); y=yp(:);
+            
             % Create the target points and normal vectors
-            obj.pts      = [x, y, obj.intf.zpos*one];
-            obj.normal   = [0*one, 0*one, 2*(obj.upward-0.5)*one];
+            obj.pts    = [x, y, obj.intf.zpos*one];
+            obj.normal = [zero, zero, 2*one*(obj.upward-0.5)];
         end
 
         function draw(obj, args)
             arguments; obj; args.normals=false; end
             if isempty(obj.pts); error("No surface points to draw."); end
+            sz = 0.02; % Scale of component vectors
+            x=obj.pts(:,1); y=obj.pts(:,2); z=obj.pts(:,3);
+            hold on;
 
-            % Draw the surface
-            %tf = ishold;
-            %if ~tf; hold on; end
-            shape = reshape(obj.pts, obj.npts, obj.npts, 3);
-            surf(shape(:,:,1), shape(:,:,2), shape(:,:,3), ...
-                FaceColor='#7E2F8E', FaceAlpha=0.5, EdgeColor='none');
-            scatter3(obj.pts(:,1), obj.pts(:,2), obj.pts(:,3), ...
-                    LineWidth=1, MarkerEdgeColor='#7E2F8E', MarkerFaceColor='w', SizeData=2);
+            % Draw the target points
+            scatter3(x, y, z, 6, 'o', 'filled', MarkerEdgeColor='none', ...
+                MarkerFaceColor='#7E2F8E', MarkerFaceAlpha=0.8);
+
+            % Draw the component vectors
             if args.normals
-                quiver3(obj.pts(:,1), obj.pts(:,2), obj.pts(:,3), ...
-                        obj.normal(:,1), obj.normal(:,2), 0.1*obj.normal(:,3), ...
-                        0, 'k', LineWidth=1, MaxHeadSize=0.2);
+                quiver3(x, y, z, sz*obj.normal(:,1), sz*obj.normal(:,2), sz*obj.normal(:,3), ...
+                        'b', 'LineWidth', 1, 'AutoScale', 'off');
             end
-            %if ~tf; hold off; end
+            hold off;
         end
-
     end
 end

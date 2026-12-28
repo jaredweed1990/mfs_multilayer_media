@@ -1,14 +1,22 @@
 classdef Waveform < handle
+    % Waveform is a representation of a propagating waveform within the MFS
+    % cell formulation. It contains the three component vectors of the
+    % waveform <U, E, H>, along with the innate properties about its
+    % direction, frequency, and phase offset.
+    %
+    % NOTE: Waveform stores information about the media present within the
+    % MFS cell.
+
     properties
-        media  % cellarray containing Media data
+        media  % cellarray containing Medium objects
         phi    % Azimuthal angle from positive-z
         theta  % Polar angle from positive-x
-        omega  % Angular frequency of the wave vector
-        phase  % {x,y} Bloch phase offset of the wave vector at the boundary
+        omega  % Angular frequency of the wavevector
+        phase  % {x,y} Bloch phase offset of the wavevector at the boundary
         k      % Wavenumber for each media layer
         U      % Incident wave vector
-        E      % Electric field wave vector
-        M      % Magnetic field wave vector
+        E      % Electric field wavevector
+        H      % Magnetic field wavevector
     end
 
     properties (Dependent)
@@ -53,15 +61,15 @@ classdef Waveform < handle
             % Calculate wavenumbers
             obj.k = obj.omega*sqrt(obj.eps.*obj.mu);
 
-            % Calculate wave vectors
+            % Calculate wavevectors
             p=obj.phi; t=obj.theta;
             obj.U = [ sin(p).*cos(t)  sin(p).*sin(t) cos(p)];
             obj.E = [-sin(t)          cos(t)         0.*t  ];
-            obj.M = [-cos(t).*cos(p) -sin(t).*cos(p) sin(p)];
+            obj.H = [-cos(t).*cos(p) -sin(t).*cos(p) sin(p)];
 
-            % Scale the wave vectors
+            % Scale the wavevectors
             obj.U = obj.k(1)*obj.U;
-            obj.M = obj.k(1)/(obj.omega*obj.mu(1))*obj.M;
+            obj.H = 1/(obj.mu(1)*obj.eps(1))*obj.H;
 
             % Calculate the phase offset
             obj.phase = exp(1i*obj.U);
@@ -79,26 +87,30 @@ classdef Waveform < handle
             rtn = scalar*real(tmp);
         end
 
+        function phase = phaseAt(obj, x, y)
+            % Calculate the phase of the waveform at (x,y,z=0) 
+            phase = obj.phase(1).^x.*obj.phase(2).^y;
+        end
+
         function draw(obj, args)
             arguments; obj; args.tail=0; end
             if isempty(obj.U); error("No wave vectors to draw."); end
+            hold on;
             
             % Prepare for drawing
             u = normalize(obj.U, "norm");
             e = 0.3*normalize(obj.E, "norm");
-            m = 0.3*normalize(obj.M, "norm");
+            m = 0.3*normalize(obj.H, "norm");
             x=-0.5*cos(obj.theta); y=-0.5*sin(obj.theta); z=args.tail;
             
-            % Draw the orthogonal wave vectors
-            tf = ishold;
-            if ~tf; hold on; end
+            % Draw the component wavevectors
             quiver3(x, y, z, u(1), u(2), u(3), ...
                     LineWidth=3, MaxHeadSize=7, Color='b');
             quiver3(x, y, z, e(1), e(2), e(3), ...
                     LineWidth=2, MaxHeadSize=5, Color='r');
             quiver3(x, y, z, m(1), m(2), m(3), ...
                     LineWidth=2, MaxHeadSize=5, Color='g');
-            if ~tf; hold off; end
+            hold off;
         end
     end
 end
